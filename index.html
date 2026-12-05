@@ -1,0 +1,2177 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>IslaNoor.app</title>
+  <!-- Подключение официального SDK Telegram Mini Apps -->
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+  <style>
+    /* ==========================================================================
+       ISLANOOR.APP — ЧИСТОЕ ОБСИДИАНОВОЕ СТЕКЛО (БЕЗ АРТЕФАКТОВ И ВЫХОДА ЗА РАМКИ)
+       ========================================================================== */
+    :root {
+      --bg-base: #04070d;
+      --bg-top: #070d18;
+      --glass-surface: rgba(15, 23, 38, 0.56);
+      --glass-row: rgba(18, 28, 46, 0.52);
+      --glass-row-done: rgba(11, 18, 30, 0.34);
+      --border-glass: rgba(255, 255, 255, 0.12);
+      --border-subtle: rgba(255, 255, 255, 0.08);
+      --inset-top: rgba(255, 255, 255, 0.2);
+      --text-primary: #f5f8fc;
+      --text-secondary: #98abc4;
+      --text-muted: #647792;
+      --accent-emerald: #25D366;
+      --accent-emerald-soft: rgba(37, 211, 102, 0.16);
+      --accent-emerald-border: rgba(37, 211, 102, 0.42);
+      --accent-gold: #f2c97d;
+      --arabic-size: 22px;
+      --ease-spring: cubic-bezier(0.22, 1, 0.36, 1);
+      --ease-snappy: cubic-bezier(0.2, 0.9, 0.3, 1);
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      min-height: 100vh;
+      background-color: #020408;
+      color: var(--text-primary);
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Segoe UI", Roboto, sans-serif;
+      -webkit-font-smoothing: antialiased;
+      overflow-x: hidden;
+    }
+
+    /* Центрированный мобильный контейнер на десктопе и во весь экран на смартфоне */
+    .device-stage {
+      width: 100%;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background:
+        radial-gradient(circle at 22% 14%, rgba(56, 139, 253, 0.1), transparent 45%),
+        radial-gradient(circle at 82% 84%, rgba(37, 211, 102, 0.08), transparent 45%),
+        #020408;
+    }
+
+    .phone-viewport {
+      position: relative;
+      width: 100%;
+      max-width: 430px;
+      min-height: 100vh;
+      background-color: var(--bg-base);
+      background-image:
+        radial-gradient(ellipse 80% 42% at 18% 8%, rgba(56, 139, 253, 0.18), transparent 65%),
+        radial-gradient(ellipse 65% 38% at 86% 22%, rgba(37, 211, 102, 0.11), transparent 65%),
+        radial-gradient(ellipse 85% 50% at 50% 92%, rgba(29, 78, 216, 0.14), transparent 70%),
+        linear-gradient(180deg, var(--bg-top) 0%, var(--bg-base) 100%);
+      overflow-x: hidden;
+      overflow-y: auto;
+    }
+
+    @media (min-width: 520px) {
+      .device-stage {
+        padding: 20px 16px;
+      }
+
+      .phone-viewport {
+        min-height: 800px;
+        height: 820px;
+        border-radius: 38px;
+        border: 1px solid rgba(255, 255, 255, 0.14);
+        box-shadow: 0 28px 72px rgba(0, 0, 0, 0.8);
+      }
+    }
+
+    /* Строго ограниченная стеклянная карточка: без ::before масок и без выхода за арки */
+    .lg-panel {
+      position: relative;
+      overflow: hidden;
+      border-radius: 24px;
+      border: 1px solid var(--border-glass);
+      background:
+        linear-gradient(155deg, rgba(255, 255, 255, 0.08) 0%, rgba(255, 255, 255, 0.015) 45%, rgba(6, 10, 18, 0.22) 100%),
+        var(--glass-surface);
+      backdrop-filter: blur(22px) saturate(155%);
+      -webkit-backdrop-filter: blur(22px) saturate(155%);
+      box-shadow:
+        0 14px 34px rgba(0, 0, 0, 0.42),
+        inset 0 1px 0 var(--inset-top);
+    }
+
+    .shell {
+      position: relative;
+      z-index: 1;
+      padding: calc(64px + env(safe-area-inset-top, 0px) + var(--tg-safe-area-inset-top, 0px) + var(--tg-content-safe-area-inset-top, 0px)) 14px calc(112px + env(safe-area-inset-bottom, 0px));
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .view {
+      display: none;
+      flex-direction: column;
+      gap: 12px;
+      will-change: transform, opacity;
+    }
+
+    .view.active {
+      display: flex;
+      animation: viewEnter 0.3s var(--ease-spring) both;
+    }
+
+    @keyframes viewEnter {
+      from {
+        opacity: 0;
+        transform: translateY(8px) scale(0.99);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+      }
+    }
+
+    .section-card {
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .section-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .section-title {
+      margin: 0;
+      font-size: 18px;
+      font-weight: 700;
+      letter-spacing: -0.015em;
+    }
+
+    .section-sub {
+      margin: 2px 0 0;
+      font-size: 12px;
+      color: var(--text-secondary);
+    }
+
+    /* Сегментированный переключатель */
+    .seg-bar {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      padding: 4px;
+      border-radius: 16px;
+      background: rgba(5, 9, 16, 0.56);
+      border: 1px solid var(--border-subtle);
+      box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.45);
+    }
+
+    .seg-btn {
+      border: none;
+      border-radius: 12px;
+      padding: 9px 10px;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text-secondary);
+      background: transparent;
+      cursor: pointer;
+      transition: transform 0.15s var(--ease-snappy), color 0.2s ease, background 0.2s ease;
+    }
+
+    .seg-btn:active {
+      transform: scale(0.97);
+    }
+
+    .seg-btn.active {
+      color: var(--text-primary);
+      background: linear-gradient(150deg, rgba(255, 255, 255, 0.14), rgba(255, 255, 255, 0.04));
+      box-shadow:
+        0 4px 12px rgba(0, 0, 0, 0.3),
+        inset 0 1px 0 rgba(255, 255, 255, 0.22);
+    }
+
+    /* Фильтры отображения */
+    .filter-strip {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .mini-chip {
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      background: rgba(12, 19, 33, 0.48);
+      color: var(--text-secondary);
+      border-radius: 999px;
+      padding: 6px 11px;
+      font-size: 11.5px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: transform 0.15s var(--ease-snappy), background 0.2s ease, border-color 0.2s ease, color 0.2s ease;
+    }
+
+    .mini-chip:active {
+      transform: scale(0.96);
+    }
+
+    .mini-chip.on {
+      color: #bff6d3;
+      background: var(--accent-emerald-soft);
+      border-color: var(--accent-emerald-border);
+    }
+
+    /* Ряды азкаров с плавным уходом завершённых вниз */
+    .rows-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+    }
+
+    .azkar-row {
+      position: relative;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      padding: 13px 14px;
+      border-radius: 20px;
+      background:
+        linear-gradient(145deg, rgba(255, 255, 255, 0.06), rgba(255, 255, 255, 0.01) 50%),
+        var(--glass-row);
+      border: 1px solid rgba(255, 255, 255, 0.09);
+      box-shadow:
+        0 8px 20px rgba(0, 0, 0, 0.28),
+        inset 0 1px 0 rgba(255, 255, 255, 0.14);
+      transition:
+        transform 0.38s var(--ease-spring),
+        opacity 0.32s ease,
+        background 0.25s ease,
+        border-color 0.25s ease;
+      will-change: transform, opacity;
+    }
+
+    .azkar-row.completing {
+      transform: translateY(14px) scale(0.98);
+      opacity: 0.45;
+    }
+
+    .azkar-row.completed {
+      order: 100;
+      opacity: 0.56;
+      background: var(--glass-row-done);
+      border-color: rgba(37, 211, 102, 0.2);
+    }
+
+    .row-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .row-title-wrap {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      min-width: 0;
+    }
+
+    .row-title {
+      font-size: 13.5px;
+      font-weight: 700;
+      color: var(--text-primary);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .row-sub {
+      font-size: 11px;
+      color: var(--text-secondary);
+    }
+
+    .row-actions-right {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .icon-mini-btn {
+      width: 32px;
+      height: 32px;
+      border-radius: 11px;
+      border: 1px solid rgba(255, 255, 255, 0.11);
+      background: rgba(255, 255, 255, 0.05);
+      color: var(--text-secondary);
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+      transition: transform 0.15s var(--ease-snappy), background 0.2s ease, color 0.2s ease;
+    }
+
+    .icon-mini-btn:active {
+      transform: scale(0.92);
+    }
+
+    .icon-mini-btn:hover {
+      color: var(--text-primary);
+      background: rgba(255, 255, 255, 0.1);
+    }
+
+    .tap-pill-btn {
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      border-radius: 12px;
+      padding: 7px 11px;
+      min-width: 72px;
+      font-size: 12.5px;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+      color: var(--text-primary);
+      background: linear-gradient(155deg, rgba(255, 255, 255, 0.15), rgba(255, 255, 255, 0.05));
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.22);
+      cursor: pointer;
+      transition: transform 0.14s var(--ease-snappy), background 0.2s ease, border-color 0.2s ease;
+    }
+
+    .tap-pill-btn:active {
+      transform: scale(0.94);
+    }
+
+    .tap-pill-btn.done {
+      background: var(--accent-emerald-soft);
+      border-color: var(--accent-emerald-border);
+      color: #6df29c;
+    }
+
+    .row-arabic {
+      font-size: var(--arabic-size);
+      line-height: 1.65;
+      text-align: right;
+      direction: rtl;
+      color: #ffffff;
+    }
+
+    .row-translit {
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--accent-gold);
+      line-height: 1.4;
+    }
+
+    .row-translit.hidden,
+    .row-translation.hidden {
+      display: none;
+    }
+
+    .row-translation {
+      font-size: 12.5px;
+      color: var(--text-secondary);
+      line-height: 1.45;
+    }
+
+    .row-progress {
+      height: 4px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.07);
+      overflow: hidden;
+    }
+
+    .row-progress > i {
+      display: block;
+      height: 100%;
+      width: 0%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, rgba(142, 197, 252, 0.85), var(--accent-emerald));
+      transition: width 0.25s var(--ease-spring);
+    }
+
+    /* Пятничный раздел */
+    .friday-lock-box {
+      padding: 16px 12px;
+      border-radius: 20px;
+      background: rgba(9, 15, 27, 0.5);
+      border: 1px solid var(--border-subtle);
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .countdown-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 7px;
+    }
+
+    .cd-cell {
+      padding: 9px 4px;
+      border-radius: 14px;
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid rgba(255, 255, 255, 0.09);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14);
+    }
+
+    .cd-val {
+      font-size: 17px;
+      font-weight: 800;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .cd-lbl {
+      font-size: 10px;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    .friday-item {
+      position: relative;
+      overflow: hidden;
+      padding: 14px;
+      border-radius: 20px;
+      background:
+        linear-gradient(145deg, rgba(255, 255, 255, 0.06), rgba(255, 255, 255, 0.01) 55%),
+        var(--glass-row);
+      border: 1px solid rgba(255, 255, 255, 0.09);
+      box-shadow:
+        0 8px 20px rgba(0, 0, 0, 0.28),
+        inset 0 1px 0 rgba(255, 255, 255, 0.14);
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+      transition:
+        transform 0.38s var(--ease-spring),
+        opacity 0.32s ease,
+        background 0.25s ease,
+        border-color 0.25s ease;
+    }
+
+    .friday-item.completing {
+      transform: translateY(14px) scale(0.98);
+      opacity: 0.45;
+    }
+
+    .friday-item.done {
+      order: 100;
+      opacity: 0.56;
+      background: var(--glass-row-done);
+      border-color: rgba(37, 211, 102, 0.22);
+    }
+
+    .mark-btn {
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      border-radius: 12px;
+      padding: 6px 11px;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text-secondary);
+      background: rgba(255, 255, 255, 0.05);
+      cursor: pointer;
+      transition: transform 0.15s var(--ease-snappy), background 0.2s ease, color 0.2s ease, border-color 0.2s ease;
+    }
+
+    .mark-btn:active {
+      transform: scale(0.95);
+    }
+
+    .mark-btn.done {
+      background: var(--accent-emerald-soft);
+      border-color: var(--accent-emerald-border);
+      color: #6df29c;
+    }
+
+    /* Тасбих */
+    .tasbih-stage {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 13px;
+      padding: 4px 0 2px;
+    }
+
+    .goal-strip {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      flex-wrap: wrap;
+    }
+
+    .goal-pill {
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: 999px;
+      padding: 6px 13px;
+      font-size: 12px;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+      color: var(--text-secondary);
+      background: rgba(255, 255, 255, 0.04);
+      cursor: pointer;
+      transition: transform 0.15s var(--ease-snappy), background 0.2s ease, border-color 0.2s ease, color 0.2s ease;
+    }
+
+    .goal-pill:active {
+      transform: scale(0.95);
+    }
+
+    .goal-pill.active {
+      color: var(--text-primary);
+      background: linear-gradient(145deg, rgba(255, 255, 255, 0.16), rgba(255, 255, 255, 0.05));
+      border-color: rgba(255, 255, 255, 0.28);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.24);
+    }
+
+    .custom-goal-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      width: 100%;
+      max-width: 270px;
+    }
+
+    .glass-input {
+      width: 100%;
+      border-radius: 13px;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      background: rgba(6, 10, 18, 0.65);
+      color: var(--text-primary);
+      padding: 8px 11px;
+      font-size: 12.5px;
+      font-weight: 600;
+      outline: none;
+      box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.45);
+    }
+
+    .glass-input:focus {
+      border-color: rgba(142, 197, 252, 0.45);
+    }
+
+    .tasbih-lens {
+      position: relative;
+      overflow: hidden;
+      width: 184px;
+      height: 184px;
+      border-radius: 50%;
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      background:
+        radial-gradient(circle at 32% 24%, rgba(255, 255, 255, 0.16), rgba(255, 255, 255, 0.03) 48%, rgba(6, 11, 20, 0.8) 100%);
+      box-shadow:
+        0 18px 38px rgba(0, 0, 0, 0.52),
+        inset 0 1px 1px rgba(255, 255, 255, 0.3),
+        inset 0 -8px 18px rgba(0, 0, 0, 0.55);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: transform 0.14s var(--ease-snappy);
+      will-change: transform;
+    }
+
+    .tasbih-lens:active {
+      transform: scale(0.95);
+    }
+
+    .tasbih-ring-svg {
+      position: absolute;
+      inset: 6px;
+      width: calc(100% - 12px);
+      height: calc(100% - 12px);
+      transform: rotate(-90deg);
+      pointer-events: none;
+    }
+
+    .tasbih-ring-track {
+      fill: none;
+      stroke: rgba(255, 255, 255, 0.08);
+      stroke-width: 3;
+    }
+
+    .tasbih-ring-fill {
+      fill: none;
+      stroke: var(--accent-emerald);
+      stroke-width: 3.2;
+      stroke-linecap: round;
+      transition: stroke-dashoffset 0.24s var(--ease-spring);
+    }
+
+    .tasbih-count {
+      font-size: 40px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      font-variant-numeric: tabular-nums;
+      line-height: 1.05;
+    }
+
+    .tasbih-meta {
+      font-size: 12px;
+      color: var(--text-secondary);
+      margin-top: 4px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .tasbih-controls {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      width: 100%;
+    }
+
+    .action-btn {
+      border: 1px solid rgba(255, 255, 255, 0.13);
+      border-radius: 14px;
+      padding: 10px 12px;
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--text-primary);
+      background: linear-gradient(150deg, rgba(255, 255, 255, 0.11), rgba(255, 255, 255, 0.03));
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.18);
+      cursor: pointer;
+      transition: transform 0.15s var(--ease-snappy), background 0.2s ease, border-color 0.2s ease;
+    }
+
+    .action-btn:active {
+      transform: scale(0.96);
+    }
+
+    .action-btn.emerald {
+      background: var(--accent-emerald-soft);
+      border-color: var(--accent-emerald-border);
+      color: #8bf5b0;
+    }
+
+    /* Профиль и привязка Telegram */
+    .account-card {
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 13px;
+    }
+
+    .account-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .account-identity {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      min-width: 0;
+    }
+
+    .emblem-frame {
+      position: relative;
+      overflow: hidden;
+      width: 48px;
+      height: 48px;
+      border-radius: 16px;
+      flex-shrink: 0;
+      display: grid;
+      place-items: center;
+      background:
+        radial-gradient(circle at 30% 25%, rgba(255, 255, 255, 0.18), rgba(255, 255, 255, 0.02) 70%),
+        rgba(12, 20, 35, 0.72);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      box-shadow:
+        0 8px 20px rgba(0, 0, 0, 0.38),
+        inset 0 1px 0 rgba(255, 255, 255, 0.3);
+    }
+
+    .emblem-frame img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .acc-name {
+      font-size: 15.5px;
+      font-weight: 700;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .acc-handle {
+      font-size: 11.5px;
+      color: var(--text-secondary);
+      margin-top: 2px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .link-form-box {
+      display: none;
+      flex-direction: column;
+      gap: 8px;
+      padding: 12px;
+      border-radius: 16px;
+      background: rgba(7, 12, 22, 0.56);
+      border: 1px solid rgba(255, 255, 255, 0.09);
+    }
+
+    .link-form-box.open {
+      display: flex;
+    }
+
+    .link-hint {
+      font-size: 11.5px;
+      line-height: 1.4;
+      color: var(--text-secondary);
+    }
+
+    .metrics-3 {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+
+    .metric-box {
+      padding: 10px 6px;
+      border-radius: 16px;
+      background: rgba(7, 12, 22, 0.5);
+      border: 1px solid var(--border-subtle);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12);
+      text-align: center;
+    }
+
+    .metric-num {
+      font-size: 16px;
+      font-weight: 800;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .metric-lbl {
+      font-size: 10.5px;
+      color: var(--text-secondary);
+      margin-top: 2px;
+    }
+
+    .setting-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 12px;
+      border-radius: 16px;
+      background: rgba(9, 15, 27, 0.44);
+      border: 1px solid var(--border-subtle);
+    }
+
+    .setting-title {
+      font-size: 13px;
+      font-weight: 600;
+    }
+
+    .setting-desc {
+      font-size: 11px;
+      color: var(--text-secondary);
+      margin-top: 1px;
+    }
+
+    .switch {
+      position: relative;
+      width: 42px;
+      height: 24px;
+      border-radius: 999px;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      background: rgba(255, 255, 255, 0.08);
+      cursor: pointer;
+      flex-shrink: 0;
+      transition: background 0.24s var(--ease-spring), border-color 0.24s ease;
+    }
+
+    .switch::after {
+      content: "";
+      position: absolute;
+      top: 2px;
+      left: 2px;
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: #ffffff;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.4);
+      transition: transform 0.24s var(--ease-spring);
+    }
+
+    .switch.on {
+      background: rgba(37, 211, 102, 0.34);
+      border-color: var(--accent-emerald-border);
+    }
+
+    .switch.on::after {
+      transform: translateX(18px);
+    }
+
+    /* Модальное окно чтения суры */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 60;
+      display: none;
+      align-items: flex-end;
+      justify-content: center;
+      padding: 12px;
+      background: rgba(2, 5, 11, 0.68);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+      animation: fadeBackdrop 0.22s ease both;
+    }
+
+    @keyframes fadeBackdrop {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+
+    .modal-sheet {
+      width: 100%;
+      max-width: 416px;
+      max-height: 78vh;
+      overflow-y: auto;
+      padding: 16px;
+      border-radius: 26px;
+      display: flex;
+      flex-direction: column;
+      gap: 11px;
+      animation: sheetUp 0.28s var(--ease-spring) both;
+    }
+
+    @keyframes sheetUp {
+      from { opacity: 0; transform: translateY(20px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .ayah-block {
+      padding: 11px 12px;
+      border-radius: 16px;
+      background: rgba(8, 13, 24, 0.52);
+      border: 1px solid var(--border-subtle);
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .ayah-block.bookmarked {
+      border-color: var(--accent-emerald-border);
+      background: rgba(37, 211, 102, 0.08);
+    }
+
+    /* Плавающий стеклянный док (жёстко зафиксирован внизу экрана, никуда не уходит) */
+    .dock-anchor {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: calc(14px + env(safe-area-inset-bottom, 0px));
+      z-index: 50;
+      padding: 0 14px;
+      pointer-events: none;
+      transform: none !important;
+    }
+
+    .dock-pill {
+      position: relative;
+      overflow: hidden;
+      width: 100%;
+      max-width: 440px;
+      margin: 0 auto;
+      padding: 5px;
+      border-radius: 999px;
+      pointer-events: auto;
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      align-items: center;
+      gap: 2px;
+      background:
+        linear-gradient(155deg, rgba(255, 255, 255, 0.12), rgba(255, 255, 255, 0.02) 45%, rgba(8, 12, 22, 0.45) 100%),
+        rgba(14, 21, 35, 0.72);
+      backdrop-filter: blur(28px) saturate(170%);
+      -webkit-backdrop-filter: blur(28px) saturate(170%);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      box-shadow:
+        0 18px 40px rgba(0, 0, 0, 0.65),
+        inset 0 1px 0.5px rgba(255, 255, 255, 0.28),
+        inset 0 -1px 0 rgba(0, 0, 0, 0.65);
+      transform: none !important;
+    }
+
+    .dock-tab {
+      position: relative;
+      appearance: none;
+      -webkit-appearance: none;
+      border: none;
+      outline: none;
+      margin: 0;
+      width: 100%;
+      border-radius: 999px;
+      padding: 8px 2px 7px;
+      background: transparent;
+      color: #98abc4;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+      font-size: 11px;
+      font-weight: 600;
+      white-space: nowrap;
+      cursor: pointer;
+      transition: color 0.2s ease, background 0.2s ease;
+    }
+
+    .dock-tab:active {
+      opacity: 0.85;
+    }
+
+    .dock-tab.active {
+      color: #f5f8fc;
+      background: radial-gradient(circle at 50% 25%, rgba(255, 255, 255, 0.22), rgba(255, 255, 255, 0.05) 75%);
+      box-shadow:
+        0 6px 16px rgba(0, 0, 0, 0.35),
+        inset 0 1px 0.5px rgba(255, 255, 255, 0.32);
+    }
+
+    .badge-green {
+      position: absolute;
+      top: 3px;
+      right: 12px;
+      min-width: 17px;
+      height: 17px;
+      padding: 0 4px;
+      border-radius: 999px;
+      background: #25D366;
+      color: #041209;
+      font-size: 10.5px;
+      font-weight: 800;
+      font-variant-numeric: tabular-nums;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 2px 8px rgba(37, 211, 102, 0.45);
+    }
+
+    .badge-green.empty {
+      display: none;
+    }
+
+    /* Тост-уведомление */
+    .toast {
+      position: sticky;
+      top: 14px;
+      margin: 0 auto -36px;
+      width: fit-content;
+      max-width: 90%;
+      z-index: 80;
+      padding: 8px 15px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text-primary);
+      background: rgba(18, 29, 48, 0.92);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      box-shadow: 0 10px 26px rgba(0, 0, 0, 0.5);
+      opacity: 0;
+      pointer-events: none;
+      transform: translateY(-10px);
+      transition: opacity 0.2s ease, transform 0.26s var(--ease-spring);
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    textarea.backup-area {
+      width: 100%;
+      min-height: 70px;
+      border-radius: 14px;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      background: rgba(5, 9, 16, 0.65);
+      color: var(--text-secondary);
+      padding: 9px;
+      font-size: 11px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      resize: vertical;
+      outline: none;
+    }
+  </style>
+</head>
+<body>
+  <div class="device-stage">
+    <div class="phone-viewport" id="phoneViewport">
+      <div class="toast" id="toast"></div>
+
+      <div class="shell">
+        <!-- 1. АЗКАРЫ РЯДАМИ -->
+        <main class="view active" id="view-azkar">
+          <section class="lg-panel section-card">
+            <div class="section-head">
+              <div>
+                <h1 class="section-title">Азкары</h1>
+                <p class="section-sub" id="dailyGoalSub">Цель на день: 0 / 100</p>
+              </div>
+              <button class="mark-btn" onclick="resetCurrentPeriod()">Сброс дня</button>
+            </div>
+
+            <div class="seg-bar">
+              <button class="seg-btn active" id="period-morning" onclick="setPeriod('morning')">Утренние</button>
+              <button class="seg-btn" id="period-evening" onclick="setPeriod('evening')">Вечерние</button>
+            </div>
+
+            <div class="filter-strip">
+              <button class="mini-chip on" id="chipTranslit" onclick="toggleDisplayOption('showTranslit')">Транскрипция</button>
+              <button class="mini-chip on" id="chipTranslation" onclick="toggleDisplayOption('showTranslation')">Перевод</button>
+              <button class="mini-chip" onclick="openSurahModal('ikhlas')">Прочитать суру</button>
+            </div>
+
+            <div class="rows-stack" id="azkarRows"></div>
+          </section>
+        </main>
+
+        <!-- 2. ПЯТНИЦА -->
+        <section class="view" id="view-friday">
+          <section class="lg-panel section-card">
+            <div class="section-head">
+              <div>
+                <h2 class="section-title">Пятница (Джума)</h2>
+                <p class="section-sub" id="fridayStatusSub">Проверка дня недели</p>
+              </div>
+              <button class="mark-btn" id="fridayPreviewBtn" onclick="toggleFridayPreview()">Предпросмотр</button>
+            </div>
+
+            <div id="fridayContent"></div>
+          </section>
+        </section>
+
+        <!-- 3. ТАСБИХ + ЧТЕНИЕ СУРЫ -->
+        <section class="view" id="view-tasbih">
+          <section class="lg-panel section-card">
+            <div class="section-head">
+              <div>
+                <h2 class="section-title">Тасбих</h2>
+                <p class="section-sub">Стеклянные чётки и чтение сур</p>
+              </div>
+              <button class="mark-btn" onclick="openSurahModal('kahf')">Прочитать суру</button>
+            </div>
+
+            <div class="tasbih-stage">
+              <div class="goal-strip">
+                <button class="goal-pill active" data-goal="33" onclick="selectTasbihGoal(33)">33</button>
+                <button class="goal-pill" data-goal="99" onclick="selectTasbihGoal(99)">99</button>
+                <button class="goal-pill" data-goal="100" onclick="selectTasbihGoal(100)">100</button>
+              </div>
+
+              <div class="custom-goal-row">
+                <input class="glass-input" type="number" id="customGoalInput" min="1" max="9999" placeholder="Своя цель (например, 70)" />
+                <button class="action-btn" onclick="applyCustomGoal()">Задать</button>
+              </div>
+
+              <button class="tasbih-lens" id="tasbihLens" onclick="tapTasbih()">
+                <svg class="tasbih-ring-svg" viewBox="0 0 184 184">
+                  <circle class="tasbih-ring-track" cx="92" cy="92" r="84" />
+                  <circle class="tasbih-ring-fill" id="tasbihRing" cx="92" cy="92" r="84" stroke-dasharray="527.79" stroke-dashoffset="527.79" />
+                </svg>
+                <div class="tasbih-count" id="tasbihCount">0</div>
+                <div class="tasbih-meta" id="tasbihMeta">круг 0 · цель 33</div>
+              </button>
+
+              <div class="tasbih-controls">
+                <button class="action-btn" onclick="resetTasbih()">Сбросить круг</button>
+                <button class="action-btn emerald" onclick="shareCurrentTasbih()">Поделиться зикром</button>
+              </div>
+            </div>
+          </section>
+        </section>
+
+        <!-- 4. ПРОФИЛЬ И НАСТРОЙКИ -->
+        <section class="view" id="view-profile">
+          <section class="lg-panel account-card">
+            <div class="account-top">
+              <div class="account-identity">
+                <div class="emblem-frame" id="profileAvatarFrame">
+                  <svg width="26" height="26" viewBox="0 0 28 28" fill="none">
+                    <path d="M14 2.5L17.4 10.6L25.5 14L17.4 17.4L14 25.5L10.6 17.4L2.5 14L10.6 10.6L14 2.5Z" stroke="rgba(255,255,255,0.88)" stroke-width="1.4" stroke-linejoin="round"/>
+                    <path d="M16.4 10.2A4.6 4.6 0 1 0 17.8 17.6A3.8 3.8 0 1 1 16.4 10.2Z" fill="#25D366"/>
+                  </svg>
+                </div>
+                <div style="min-width:0;">
+                  <div class="acc-name" id="profileName">Гость IslaNoor</div>
+                  <div class="acc-handle" id="profileHandle">Telegram не привязан</div>
+                </div>
+              </div>
+              <button class="action-btn emerald" id="linkTgBtn" onclick="handleLinkButtonClick()">Привязать</button>
+            </div>
+
+            <!-- Форма ручной привязки, если открыто вне Telegram WebApp -->
+            <div class="link-form-box" id="manualLinkBox">
+              <div class="link-hint">
+                Внутри Telegram-бота профиль привязывается автоматически. В браузере укажите свой @username и имя из Telegram:
+              </div>
+              <input class="glass-input" type="text" id="manualTgName" placeholder="Ваше имя в Telegram" />
+              <input class="glass-input" type="text" id="manualTgUsername" placeholder="@username" />
+              <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+                <button class="action-btn" onclick="closeManualLinkBox()">Отмена</button>
+                <button class="action-btn emerald" onclick="saveManualTelegramLink()">Сохранить</button>
+              </div>
+            </div>
+
+            <div class="metrics-3">
+              <div class="metric-box">
+                <div class="metric-num" id="metricStreak">0 дн.</div>
+                <div class="metric-lbl">Серия дней</div>
+              </div>
+              <div class="metric-box">
+                <div class="metric-num" id="metricRead">0</div>
+                <div class="metric-lbl">Прочитано</div>
+              </div>
+              <div class="metric-box">
+                <div class="metric-num" id="metricFridays">0</div>
+                <div class="metric-lbl">Пятниц</div>
+              </div>
+            </div>
+          </section>
+
+          <section class="lg-panel section-card">
+            <h2 class="section-title">Настройки</h2>
+
+            <div class="setting-row">
+              <div>
+                <div class="setting-title">Личная цель на день</div>
+                <div class="setting-desc">Количество зикров в день</div>
+              </div>
+              <div style="display:flex;gap:6px;align-items:center;">
+                <input class="glass-input" style="width:72px;padding:7px 8px;" type="number" id="dailyGoalInput" min="10" max="5000" />
+                <button class="mark-btn" onclick="saveDailyGoal()">Ок</button>
+              </div>
+            </div>
+
+            <div class="setting-row">
+              <div>
+                <div class="setting-title">Звуковой клик тасбиха</div>
+                <div class="setting-desc">Мягкий щелчок при нажатии</div>
+              </div>
+              <button class="switch on" id="swSound" onclick="toggleSetting('sound')"></button>
+            </div>
+
+            <div class="setting-row">
+              <div>
+                <div class="setting-title">Тактильный отклик</div>
+                <div class="setting-desc">Вибрация в Telegram</div>
+              </div>
+              <button class="switch on" id="swHaptic" onclick="toggleSetting('haptic')"></button>
+            </div>
+
+            <div class="setting-row">
+              <div>
+                <div class="setting-title">Авто-сброс по новому дню</div>
+                <div class="setting-desc">Обновлять дневной прогресс в полночь</div>
+              </div>
+              <button class="switch on" id="swAutoReset" onclick="toggleSetting('autoDayReset')"></button>
+            </div>
+
+            <div style="display:flex;flex-direction:column;gap:8px;margin-top:2px;">
+              <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+                <button class="action-btn" onclick="exportBackup()">Экспорт копии</button>
+                <button class="action-btn" onclick="importBackup()">Импорт копии</button>
+              </div>
+              <textarea class="backup-area" id="backupBox" placeholder="Резервная копия JSON появится здесь или вставьте сюда для восстановления..."></textarea>
+            </div>
+          </section>
+        </section>
+      </div>
+
+      <!-- МОДАЛЬНОЕ ОКНО ЧТЕНИЯ СУРЫ -->
+      <div class="modal-backdrop" id="surahModal" onclick="closeSurahModal(event)">
+        <div class="lg-panel modal-sheet" onclick="event.stopPropagation()">
+          <div class="section-head">
+            <div>
+              <h3 class="section-title" id="surahModalTitle">Сура</h3>
+              <p class="section-sub" id="surahBookmarkSub">Закладка не задана</p>
+            </div>
+            <button class="mark-btn" onclick="closeSurahModal()">Закрыть</button>
+          </div>
+
+          <div class="seg-bar">
+            <button class="seg-btn active" id="sTab-ikhlas" onclick="selectSurah('ikhlas')">Аль-Ихляс</button>
+            <button class="seg-btn" id="sTab-kahf" onclick="selectSurah('kahf')">Аль-Кахф (начало)</button>
+          </div>
+
+          <div id="surahAyahsList" style="display:flex;flex-direction:column;gap:8px;"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ПЛАВАЮЩИЙ СТЕКЛЯННЫЙ ДОК (ВНЕ СКРОЛЛА, ЖЁСТКО ВНИЗУ ЭКРАНА) -->
+  <div class="dock-anchor">
+    <nav class="dock-pill" aria-label="Навигация">
+      <button type="button" class="dock-tab active" id="nav-azkar" onclick="switchView('azkar')">
+        <span class="badge-green" id="badge-azkar">0</span>
+        <svg width="19" height="19" viewBox="0 0 24 24" fill="none">
+          <circle cx="12" cy="12" r="8.5" stroke="currentColor" stroke-width="1.6"/>
+          <path d="M12 6.5L13.6 10.4L17.5 12L13.6 13.6L12 17.5L10.4 13.6L6.5 12L10.4 10.4L12 6.5Z" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/>
+        </svg>
+        <span>Азкары</span>
+      </button>
+
+      <button type="button" class="dock-tab" id="nav-friday" onclick="switchView('friday')">
+        <span class="badge-green" id="badge-friday">0</span>
+        <svg width="19" height="19" viewBox="0 0 24 24" fill="none">
+          <path d="M12 3.5L19.5 10.5V20H4.5V10.5L12 3.5Z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/>
+          <path d="M9.5 20V14.5C9.5 13.1 10.6 12 12 12C13.4 12 14.5 13.1 14.5 14.5V20" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>
+        </svg>
+        <span>Пятница</span>
+      </button>
+
+      <button type="button" class="dock-tab" id="nav-tasbih" onclick="switchView('tasbih')">
+        <span class="badge-green empty" id="badge-tasbih">0</span>
+        <svg width="19" height="19" viewBox="0 0 24 24" fill="none">
+          <circle cx="12" cy="5.5" r="2.2" stroke="currentColor" stroke-width="1.5"/>
+          <circle cx="17.8" cy="9.5" r="2.2" stroke="currentColor" stroke-width="1.5"/>
+          <circle cx="15.6" cy="16.8" r="2.2" stroke="currentColor" stroke-width="1.5"/>
+          <circle cx="8.4" cy="16.8" r="2.2" stroke="currentColor" stroke-width="1.5"/>
+          <circle cx="6.2" cy="9.5" r="2.2" stroke="currentColor" stroke-width="1.5"/>
+        </svg>
+        <span>Тасбих</span>
+      </button>
+
+      <button type="button" class="dock-tab" id="nav-profile" onclick="switchView('profile')">
+        <span class="badge-green" id="badge-profile">1</span>
+        <svg width="19" height="19" viewBox="0 0 24 24" fill="none">
+          <circle cx="12" cy="12" r="8.5" stroke="currentColor" stroke-width="1.6"/>
+          <path d="M14.3 8.8A4.2 4.2 0 1 0 15.6 15.5A3.5 3.5 0 1 1 14.3 8.8Z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/>
+        </svg>
+        <span>Профиль</span>
+      </button>
+    </nav>
+  </div>
+
+  <script>
+    const tg = window.Telegram && window.Telegram.WebApp;
+    if (tg) {
+      try {
+        tg.ready();
+        tg.expand();
+      } catch (_) {}
+    }
+
+    const STORAGE_KEY = "islanoor_fixed_v2";
+
+    const AZKAR_DATA = {
+      morning: [
+        {
+          id: "m1",
+          title: "Тасбих и восхваление",
+          sub: "33 повторения",
+          target: 33,
+          arabic: "سُبْحَانَ اللَّهِ وَبِحَمْدِهِ",
+          translit: "Субханаллахи ва бихамдихи",
+          translation: "Пречист Аллах и хвала Ему."
+        },
+        {
+          id: "m2",
+          title: "Утреннее пробуждение во власти Аллаха",
+          sub: "1 повторение",
+          target: 1,
+          arabic: "أَصْبَحْنَا وَأَصْبَحَ الْمُلْكُ لِلَّهِ وَالْحَمْدُ لِلَّهِ",
+          translit: "Асбахна ва асбаха-ль-мульку лилляхи ва-ль-хамду лилляхи",
+          translation: "Мы встретили утро, и вся власть и хвала принадлежат Аллаху."
+        },
+        {
+          id: "m3",
+          title: "Просьба о благом знании и уделе",
+          sub: "1 повторение",
+          target: 1,
+          arabic: "اللَّهُمَّ إِنِّي أَسْأَلُكَ عِلْمًا نَافِعًا وَرِزْقًا طَيِّبًا",
+          translit: "Аллахумма инни ас’алюка ‘ильман нафи‘ан ва ризкан таййибан",
+          translation: "О Аллах, поистине, я прошу Тебя о полезном знании и благом уделе."
+        }
+      ],
+      evening: [
+        {
+          id: "e1",
+          title: "Вечернее поминание",
+          sub: "1 повторение",
+          target: 1,
+          arabic: "أَمْسَيْنَا وَأَمْسَى الْمُلْكُ لِلَّهِ وَالْحَمْدُ لِلَّهِ",
+          translit: "Амсайна ва амса-ль-мульку лилляхи ва-ль-хамду лилляхи",
+          translation: "Мы встретили вечер, и вся власть и хвала принадлежат Аллаху."
+        },
+        {
+          id: "e2",
+          title: "Истигфар вечером",
+          sub: "33 повторения",
+          target: 33,
+          arabic: "أَسْتَغْفِرُ اللَّهَ الْعَظِيمَ وَأَتُوبُ إِلَيْهِ",
+          translit: "Астагфируллах аль-‘Азым ва атубу иляйхи",
+          translation: "Прошу прощения у Аллаха Великого и приношу Ему покаяние."
+        },
+        {
+          id: "e3",
+          title: "Защита от зла сотворённого",
+          sub: "3 повторения",
+          target: 3,
+          arabic: "أَعُوذُ بِكَلِمَاتِ اللَّهِ التَّامَّاتِ مِنْ شَرِّ مَا خَلَقَ",
+          translit: "А‘узу бикялимати-лляхи-т-таммати мин шарри ма халяк",
+          translation: "Прибегаю к совершенным словам Аллаха от зла того, что Он сотворил."
+        }
+      ]
+    };
+
+    const FRIDAY_ITEMS = [
+      {
+        id: "f1",
+        title: "Салават Пророку ﷺ в день Джума",
+        arabic: "اللَّهُمَّ صَلِّ عَلَى مُحَمَّدٍ وَعَلَى آلِ مُحَمَّدٍ",
+        translit: "Аллахумма салли ‘аля Мухаммадин ва ‘аля али Мухаммад",
+        translation: "О Аллах, благослови Мухаммада и семейство Мухаммада."
+      },
+      {
+        id: "f2",
+        title: "Дуа о благе в этом мире и в Вечной жизни",
+        arabic: "رَبَّنَا آتِنَا فِي الدُّنْيَا حَسَنَةً وَفِي الْآخِرَةِ حَسَنَةً",
+        translit: "Раббана атина фи-д-дунья хасанатан ва филь-ахырати хасанатан",
+        translation: "Господь наш, даруй нам благо в этом мире и благо в Последней жизни."
+      },
+      {
+        id: "f3",
+        title: "Чтение суры «Аль-Кахф» и сунны дня",
+        arabic: "الْحَمْدُ لِلَّهِ الَّذِي أَنْزَلَ عَلَىٰ عَبْدِهِ الْكِتَابَ",
+        translit: "Аль-хамду лилляхи-ллязи анзаля ‘аля ‘абдихи-ль-китаб",
+        translation: "Хвала Аллаху, Который ниспослал Своему рабу Писание (сура «Аль-Кахф», 18:1)."
+      }
+    ];
+
+    const SURAHS = {
+      ikhlas: {
+        name: "Сура Аль-Ихляс",
+        ayahs: [
+          { n: 1, ar: "قُلْ هُوَ اللَّهُ أَحَدٌ", tr: "Куль хува-ллаху ахад", ru: "Скажи: «Он — Аллах Единый," },
+          { n: 2, ar: "اللَّهُ الصَّمَدُ", tr: "Аллаху-с-самад", ru: "Аллах Самодостаточный." },
+          { n: 3, ar: "لَمْ يَلِدْ وَلَمْ يُولَدْ", tr: "Лям ялид ва лям юляд", ru: "Он не родил и не был рождён," },
+          { n: 4, ar: "وَلَمْ يَكُنْ لَهُ كُفُوًا أَحَدٌ", tr: "Ва лям якун ляху куфуван ахад", ru: "и нет никого, равного Ему»." }
+        ]
+      },
+      kahf: {
+        name: "Сура Аль-Кахф (начало)",
+        ayahs: [
+          { n: 1, ar: "الْحَمْدُ لِلَّهِ الَّذِي أَنْزَلَ عَلَىٰ عَبْدِهِ الْكِتَابَ وَلَمْ يَجْعَلْ لَهُ عِوَجًا", tr: "Аль-хамду лилляхи-ллязи анзаля ‘аля ‘абдихи-ль-китаба ва лям ядж‘аль ляху ‘иваджа", ru: "Хвала Аллаху, Который ниспослал Своему рабу Писание и не допустил в нём кривды," },
+          { n: 2, ar: "قَيِّمًا لِيُنْذِرَ بَأْسًا شَدِيدًا مِنْ لَدُنْهُ وَيُبَشِّرَ الْمُؤْمِنِينَ", tr: "Каййиман лиюнзира ба’сан шадидан миллядунху ва юбашшира-ль-му’минин", ru: "сделал его прямым, чтобы предупредить о суровом наказании от Него и обрадовать верующих." },
+          { n: 3, ar: "مَاكِثِينَ فِيهِ أَبَدًا", tr: "Макисина фихи абада", ru: "Пребудут они в этом (в благе) вечно." }
+        ]
+      }
+    };
+
+    const AZKAR_LOOKUP = {};
+    [...AZKAR_DATA.morning, ...AZKAR_DATA.evening].forEach((item) => {
+      AZKAR_LOOKUP[item.id] = item;
+    });
+
+    const FRIDAY_LOOKUP = {};
+    FRIDAY_ITEMS.forEach((item) => {
+      FRIDAY_LOOKUP[item.id] = item;
+    });
+
+    function todayKey() {
+      const d = new Date();
+      return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+    }
+
+    const defaultState = {
+      dayKey: todayKey(),
+      period: "morning",
+      counts: { m1: 0, m2: 0, m3: 0, e1: 0, e2: 0, e3: 0 },
+      fridayDone: { f1: false, f2: false, f3: false },
+      fridayRoundsDone: 0,
+      tasbih: 0,
+      tasbihGoal: 33,
+      todayRead: 0,
+      totalRead: 0,
+      streak: 1,
+      dailyGoal: 100,
+      showTranslit: true,
+      showTranslation: true,
+      sound: true,
+      haptic: true,
+      autoDayReset: true,
+      linkedAccount: null,
+      bookmark: null,
+      fridayPreview: false
+    };
+
+    function cloneDefault() {
+      return JSON.parse(JSON.stringify(defaultState));
+    }
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return cloneDefault();
+        const parsed = Object.assign(cloneDefault(), JSON.parse(raw));
+        parsed.counts = Object.assign({}, defaultState.counts, parsed.counts || {});
+        parsed.fridayDone = Object.assign({}, defaultState.fridayDone, parsed.fridayDone || {});
+        return parsed;
+      } catch (_) {
+        return cloneDefault();
+      }
+    }
+
+    let state = loadState();
+    let activeSurahKey = "ikhlas";
+    let audioCtx = null;
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (_) {}
+    }
+
+    /* Автоматическое определение реального пользователя Telegram при запуске Mini App */
+    function detectRealTelegramUser() {
+      const u = tg && tg.initDataUnsafe && tg.initDataUnsafe.user;
+      if (!u || !u.id) return null;
+      const fullName = [u.first_name, u.last_name].filter(Boolean).join(" ").trim() || "Пользователь Telegram";
+      const usernameStr = u.username ? `@${u.username}` : "";
+      const idStr = `ID ${u.id}`;
+      return {
+        source: "telegram_sdk",
+        id: u.id,
+        name: fullName,
+        username: usernameStr,
+        handle: [usernameStr, idStr].filter(Boolean).join(" · "),
+        photoUrl: u.photo_url || ""
+      };
+    }
+
+    function syncRealTelegramOnBoot() {
+      const realUser = detectRealTelegramUser();
+      if (realUser) {
+        state.linkedAccount = realUser;
+        saveState();
+      }
+    }
+
+    function checkNewDay() {
+      const nowKey = todayKey();
+      if (state.dayKey !== nowKey) {
+        if (state.autoDayReset) {
+          if (state.todayRead > 0) state.streak += 1;
+          state.todayRead = 0;
+          Object.keys(state.counts).forEach((k) => { state.counts[k] = 0; });
+          Object.keys(state.fridayDone).forEach((k) => { state.fridayDone[k] = false; });
+        }
+        state.dayKey = nowKey;
+        saveState();
+      }
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById("toast");
+      el.textContent = msg;
+      el.classList.add("show");
+      clearTimeout(window.__toastTimer);
+      window.__toastTimer = setTimeout(() => el.classList.remove("show"), 1800);
+    }
+
+    /* Надёжное копирование текста (работает и в Telegram WebView, и в Safari, и в iframe) */
+    function copyToClipboard(text, successMsg = "Скопировано") {
+      const fallbackCopy = () => {
+        try {
+          const ta = document.createElement("textarea");
+          ta.value = text;
+          ta.setAttribute("readonly", "");
+          ta.style.position = "fixed";
+          ta.style.top = "-9999px";
+          ta.style.left = "-9999px";
+          document.body.appendChild(ta);
+          ta.focus();
+          ta.select();
+          ta.setSelectionRange(0, ta.value.length);
+          const ok = document.execCommand("copy");
+          document.body.removeChild(ta);
+          return ok;
+        } catch (_) {
+          return false;
+        }
+      };
+
+      if (navigator.clipboard && window.isSecureContext) {
+        navigator.clipboard.writeText(text).then(() => {
+          showToast(successMsg);
+          triggerHaptic("light");
+        }).catch(() => {
+          if (fallbackCopy()) {
+            showToast(successMsg);
+            triggerHaptic("light");
+          } else {
+            showToast("Не удалось скопировать");
+          }
+        });
+      } else {
+        if (fallbackCopy()) {
+          showToast(successMsg);
+          triggerHaptic("light");
+        } else {
+          showToast("Не удалось скопировать");
+        }
+      }
+    }
+
+    /* Надёжная отправка текста: Telegram Share -> системный Share Sheet -> буфер обмена */
+    function shareText(text) {
+      triggerHaptic("light");
+      if (tg && tg.initDataUnsafe && tg.initDataUnsafe.user && typeof tg.openTelegramLink === "function") {
+        const tgShareUrl = "https://t.me/share/url?url=" + encodeURIComponent("https://t.me") + "&text=" + encodeURIComponent(text);
+        tg.openTelegramLink(tgShareUrl);
+        return;
+      }
+      if (navigator.share) {
+        navigator.share({
+          title: "IslaNoor.app",
+          text: text
+        }).catch(() => {
+          copyToClipboard(text, "Скопировано для отправки");
+        });
+        return;
+      }
+      copyToClipboard(text, "Скопировано для отправки в Telegram");
+    }
+
+    function playClick(complete = false) {
+      if (!state.sound) return;
+      try {
+        if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        if (audioCtx.state === "suspended") audioCtx.resume();
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = complete ? "triangle" : "sine";
+        osc.frequency.setValueAtTime(complete ? 660 : 420, audioCtx.currentTime);
+        if (complete) osc.frequency.exponentialRampToValueAtTime(880, audioCtx.currentTime + 0.11);
+        gain.gain.setValueAtTime(0.045, audioCtx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + (complete ? 0.14 : 0.045));
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start();
+        osc.stop(audioCtx.currentTime + (complete ? 0.15 : 0.05));
+      } catch (_) {}
+    }
+
+    function triggerHaptic(type = "light") {
+      if (!state.haptic || !tg || !tg.HapticFeedback) return;
+      try {
+        if (type === "success") tg.HapticFeedback.notificationOccurred("success");
+        else tg.HapticFeedback.impactOccurred("light");
+      } catch (_) {}
+    }
+
+    function switchView(viewName) {
+      ["azkar", "friday", "tasbih", "profile"].forEach((v) => {
+        document.getElementById(`view-${v}`).classList.toggle("active", v === viewName);
+        document.getElementById(`nav-${v}`).classList.toggle("active", v === viewName);
+      });
+      const vp = document.getElementById("phoneViewport");
+      if (vp) vp.scrollTo({ top: 0, behavior: "smooth" });
+      triggerHaptic("light");
+      if (viewName === "friday") renderFriday();
+      if (viewName === "profile") renderProfile();
+    }
+
+    /* ================== АЗКАРЫ ================== */
+    function setPeriod(period) {
+      state.period = period;
+      document.getElementById("period-morning").classList.toggle("active", period === "morning");
+      document.getElementById("period-evening").classList.toggle("active", period === "evening");
+      saveState();
+      renderAzkarRows();
+      triggerHaptic("light");
+    }
+
+    function toggleDisplayOption(key) {
+      state[key] = !state[key];
+      saveState();
+      renderDisplayChips();
+      renderAzkarRows();
+      if (document.getElementById("view-friday").classList.contains("active")) renderFriday();
+      if (document.getElementById("surahModal").classList.contains("open")) renderSurahModal();
+      triggerHaptic("light");
+    }
+
+    function renderDisplayChips() {
+      document.getElementById("chipTranslit").classList.toggle("on", state.showTranslit);
+      document.getElementById("chipTranslation").classList.toggle("on", state.showTranslation);
+    }
+
+    function copyAzkarById(id) {
+      const item = AZKAR_LOOKUP[id];
+      if (!item) return;
+      const text = `${item.title}\n\n${item.arabic}\n${item.translit}\n${item.translation}`;
+      copyToClipboard(text, "Азкар скопирован");
+    }
+
+    function shareAzkarById(id) {
+      const item = AZKAR_LOOKUP[id];
+      if (!item) return;
+      const text = `${item.title}\n\n${item.arabic}\n${item.translit}\n${item.translation}\n\n— IslaNoor.app`;
+      shareText(text);
+    }
+
+    function tapAzkarRow(id) {
+      const item = AZKAR_LOOKUP[id];
+      if (!item) return;
+      const prev = state.counts[id] || 0;
+      const next = prev + 1;
+      state.counts[id] = next;
+      state.todayRead += 1;
+      state.totalRead += 1;
+
+      const justCompleted = prev < item.target && next >= item.target;
+      playClick(justCompleted);
+      triggerHaptic(justCompleted ? "success" : "light");
+      saveState();
+      updateBadges();
+
+      if (justCompleted) {
+        const rowEl = document.getElementById(`row-${id}`);
+        if (rowEl) rowEl.classList.add("completing");
+        setTimeout(() => renderAzkarRows(), 220);
+      } else {
+        renderAzkarRows();
+      }
+    }
+
+    function resetCurrentPeriod() {
+      const list = AZKAR_DATA[state.period] || [];
+      list.forEach((item) => { state.counts[item.id] = 0; });
+      saveState();
+      renderAzkarRows();
+      updateBadges();
+      showToast("Счётчик раздела сброшен");
+    }
+
+    function renderAzkarRows() {
+      const container = document.getElementById("azkarRows");
+      const list = AZKAR_DATA[state.period] || [];
+      container.innerHTML = "";
+
+      list.forEach((item) => {
+        const cur = state.counts[item.id] || 0;
+        const done = cur >= item.target;
+        const pct = Math.min(100, Math.round((cur / item.target) * 100));
+
+        const row = document.createElement("div");
+        row.className = `azkar-row${done ? " completed" : ""}`;
+        row.id = `row-${item.id}`;
+
+        row.innerHTML = `
+          <div class="row-top">
+            <div class="row-title-wrap">
+              <div class="row-title">${item.title}</div>
+              <div class="row-sub">${done ? "Выполнено ✓" : item.sub}</div>
+            </div>
+            <div class="row-actions-right">
+              <button type="button" class="icon-mini-btn" title="Копировать" onclick="copyAzkarById('${item.id}')">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none">
+                  <rect x="8" y="8" width="12" height="12" rx="2.5" stroke="currentColor" stroke-width="1.7"/>
+                  <path d="M16 8V6C16 4.9 15.1 4 14 4H6C4.9 4 4 4.9 4 6V14C4 15.1 4.9 16 6 16H8" stroke="currentColor" stroke-width="1.7"/>
+                </svg>
+              </button>
+              <button type="button" class="icon-mini-btn" title="Поделиться" onclick="shareAzkarById('${item.id}')">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none">
+                  <path d="M12 4V15M12 4L8 8M12 4L16 8" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
+                  <path d="M5 14V18C5 19.1 5.9 20 7 20H17C18.1 20 19 19.1 19 18V14" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/>
+                </svg>
+              </button>
+              <button type="button" class="tap-pill-btn${done ? " done" : ""}" onclick="tapAzkarRow('${item.id}')">
+                ${done ? "Готово ✓" : `${cur}/${item.target}`}
+              </button>
+            </div>
+          </div>
+          <div class="row-arabic">${item.arabic}</div>
+          <div class="row-translit${state.showTranslit ? "" : " hidden"}">${item.translit}</div>
+          <div class="row-translation${state.showTranslation ? "" : " hidden"}">${item.translation}</div>
+          <div class="row-progress"><i style="width:${pct}%"></i></div>
+        `;
+        container.appendChild(row);
+      });
+    }
+
+    /* ================== ПЯТНИЦА ================== */
+    let fridayTimer = null;
+
+    function isFridayToday() {
+      return new Date().getDay() === 5 || Boolean(state.fridayPreview);
+    }
+
+    function getNextFridayDiff() {
+      const now = new Date();
+      const target = new Date(now);
+      const day = now.getDay();
+      const daysUntilFri = (5 - day + 7) % 7;
+      target.setDate(now.getDate() + daysUntilFri);
+      target.setHours(0, 0, 0, 0);
+      if (target <= now) target.setDate(target.getDate() + 7);
+      const diff = Math.max(0, target - now);
+      return {
+        days: Math.floor(diff / 86400000),
+        hours: Math.floor((diff % 86400000) / 3600000),
+        mins: Math.floor((diff % 3600000) / 60000),
+        secs: Math.floor((diff % 60000) / 1000)
+      };
+    }
+
+    function toggleFridayPreview() {
+      state.fridayPreview = !state.fridayPreview;
+      saveState();
+      renderFriday();
+      updateBadges();
+      triggerHaptic("light");
+    }
+
+    function copyFridayById(id) {
+      const item = FRIDAY_LOOKUP[id];
+      if (!item) return;
+      copyToClipboard(`${item.title}\n\n${item.arabic}\n${item.translit}\n${item.translation}`, "Дуа скопировано");
+    }
+
+    function shareFridayById(id) {
+      const item = FRIDAY_LOOKUP[id];
+      if (!item) return;
+      shareText(`${item.title}\n\n${item.arabic}\n${item.translit}\n${item.translation}\n\n— IslaNoor.app`);
+    }
+
+    function toggleFridayItem(id) {
+      const next = !state.fridayDone[id];
+      state.fridayDone[id] = next;
+      playClick(next);
+      triggerHaptic(next ? "success" : "light");
+
+      const allDone = FRIDAY_ITEMS.every((it) => Boolean(state.fridayDone[it.id]));
+      if (allDone) state.fridayRoundsDone += 1;
+      saveState();
+      updateBadges();
+
+      const el = document.getElementById(`fri-${id}`);
+      if (next && el) {
+        el.classList.add("completing");
+        setTimeout(() => renderFriday(), 220);
+      } else {
+        renderFriday();
+      }
+    }
+
+    function renderFriday() {
+      const wrap = document.getElementById("fridayContent");
+      const sub = document.getElementById("fridayStatusSub");
+      const previewBtn = document.getElementById("fridayPreviewBtn");
+      previewBtn.classList.toggle("done", Boolean(state.fridayPreview));
+      previewBtn.textContent = state.fridayPreview ? "Предпросмотр вкл." : "Предпросмотр";
+
+      clearInterval(fridayTimer);
+
+      if (!isFridayToday()) {
+        sub.textContent = "Открывается только в пятницу";
+        const d = getNextFridayDiff();
+        wrap.innerHTML = `
+          <div class="friday-lock-box">
+            <div class="row-title">До благословенной пятницы</div>
+            <div class="countdown-grid">
+              <div class="cd-cell"><div class="cd-val" id="cd-d">${d.days}</div><div class="cd-lbl">дней</div></div>
+              <div class="cd-cell"><div class="cd-val" id="cd-h">${String(d.hours).padStart(2, "0")}</div><div class="cd-lbl">часов</div></div>
+              <div class="cd-cell"><div class="cd-val" id="cd-m">${String(d.mins).padStart(2, "0")}</div><div class="cd-lbl">минут</div></div>
+              <div class="cd-cell"><div class="cd-val" id="cd-s">${String(d.secs).padStart(2, "0")}</div><div class="cd-lbl">секунд</div></div>
+            </div>
+            <button type="button" class="action-btn" onclick="openSurahModal('kahf')">Открыть суру «Аль-Кахф» заранее</button>
+          </div>
+        `;
+        fridayTimer = setInterval(() => {
+          const nd = getNextFridayDiff();
+          const elD = document.getElementById("cd-d");
+          if (!elD) { clearInterval(fridayTimer); return; }
+          elD.textContent = nd.days;
+          document.getElementById("cd-h").textContent = String(nd.hours).padStart(2, "0");
+          document.getElementById("cd-m").textContent = String(nd.mins).padStart(2, "0");
+          document.getElementById("cd-s").textContent = String(nd.secs).padStart(2, "0");
+        }, 1000);
+        return;
+      }
+
+      sub.textContent = "День Джума — дуа и сунны";
+      const stack = document.createElement("div");
+      stack.className = "rows-stack";
+
+      FRIDAY_ITEMS.forEach((item) => {
+        const done = Boolean(state.fridayDone[item.id]);
+        const card = document.createElement("div");
+        card.className = `friday-item${done ? " done" : ""}`;
+        card.id = `fri-${item.id}`;
+        card.innerHTML = `
+          <div class="row-top">
+            <div class="row-title" style="white-space:normal;">${item.title}</div>
+            <div class="row-actions-right">
+              <button type="button" class="icon-mini-btn" title="Копировать" onclick="copyFridayById('${item.id}')">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none">
+                  <rect x="8" y="8" width="12" height="12" rx="2.5" stroke="currentColor" stroke-width="1.7"/>
+                  <path d="M16 8V6C16 4.9 15.1 4 14 4H6C4.9 4 4 4.9 4 6V14C4 15.1 4.9 16 6 16H8" stroke="currentColor" stroke-width="1.7"/>
+                </svg>
+              </button>
+              <button type="button" class="icon-mini-btn" title="Поделиться" onclick="shareFridayById('${item.id}')">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none">
+                  <path d="M12 4V15M12 4L8 8M12 4L16 8" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
+                  <path d="M5 14V18C5 19.1 5.9 20 7 20H17C18.1 20 19 19.1 19 18V14" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/>
+                </svg>
+              </button>
+              <button type="button" class="mark-btn${done ? " done" : ""}" onclick="toggleFridayItem('${item.id}')">
+                ${done ? "Готово ✓" : "Отметить"}
+              </button>
+            </div>
+          </div>
+          <div class="row-arabic">${item.arabic}</div>
+          <div class="row-translit${state.showTranslit ? "" : " hidden"}">${item.translit}</div>
+          <div class="row-translation${state.showTranslation ? "" : " hidden"}">${item.translation}</div>
+        `;
+        stack.appendChild(card);
+      });
+
+      wrap.innerHTML = "";
+      wrap.appendChild(stack);
+    }
+
+    /* ================== ТАСБИХ ================== */
+    const RING_CIRC = 2 * Math.PI * 84;
+
+    function selectTasbihGoal(goal) {
+      state.tasbihGoal = Math.max(1, Number(goal) || 33);
+      document.querySelectorAll(".goal-pill").forEach((b) => {
+        b.classList.toggle("active", Number(b.dataset.goal) === state.tasbihGoal);
+      });
+      saveState();
+      renderTasbih();
+      triggerHaptic("light");
+    }
+
+    function applyCustomGoal() {
+      const val = parseInt(document.getElementById("customGoalInput").value, 10);
+      if (!val || val < 1) {
+        showToast("Введите число больше 0");
+        return;
+      }
+      state.tasbihGoal = val;
+      document.querySelectorAll(".goal-pill").forEach((b) => {
+        b.classList.toggle("active", Number(b.dataset.goal) === val);
+      });
+      saveState();
+      renderTasbih();
+      showToast(`Цель тасбиха: ${val}`);
+    }
+
+    function tapTasbih() {
+      state.tasbih += 1;
+      state.todayRead += 1;
+      state.totalRead += 1;
+      const roundComplete = state.tasbih % state.tasbihGoal === 0;
+      playClick(roundComplete);
+      triggerHaptic(roundComplete ? "success" : "light");
+      saveState();
+      renderTasbih();
+      updateBadges();
+    }
+
+    function resetTasbih() {
+      state.tasbih = 0;
+      saveState();
+      renderTasbih();
+      triggerHaptic("light");
+    }
+
+    function shareCurrentTasbih() {
+      const rounds = Math.floor(state.tasbih / state.tasbihGoal);
+      const text = `Тасбих в IslaNoor.app\n\nسُبْحَانَ اللَّهِ وَبِحَمْدِهِ\nСубханаллахи ва бихамдихи\nСчётчик: ${state.tasbih} · Завершено кругов: ${rounds}`;
+      shareText(text);
+    }
+
+    function renderTasbih() {
+      const goal = Math.max(1, state.tasbihGoal || 33);
+      const inRound = state.tasbih % goal;
+      const rounds = Math.floor(state.tasbih / goal);
+      const ratio = inRound === 0 && state.tasbih > 0 ? 1 : inRound / goal;
+      const offset = RING_CIRC * (1 - ratio);
+
+      document.getElementById("tasbihCount").textContent = state.tasbih;
+      document.getElementById("tasbihMeta").textContent = `круг ${rounds} · цель ${goal}`;
+      document.getElementById("tasbihRing").style.strokeDashoffset = offset.toFixed(2);
+    }
+
+    /* ================== ЧТЕНИЕ СУР ================== */
+    function openSurahModal(key) {
+      activeSurahKey = SURAHS[key] ? key : "ikhlas";
+      document.getElementById("surahModal").classList.add("open");
+      renderSurahModal();
+      triggerHaptic("light");
+    }
+
+    function closeSurahModal(e) {
+      if (e && e.target && e.target.id !== "surahModal") return;
+      document.getElementById("surahModal").classList.remove("open");
+    }
+
+    function selectSurah(key) {
+      activeSurahKey = key;
+      renderSurahModal();
+      triggerHaptic("light");
+    }
+
+    function setBookmark(surahKey, ayahNum) {
+      state.bookmark = { surahKey, ayahNum };
+      saveState();
+      renderSurahModal();
+      showToast(`Закладка: аят ${ayahNum}`);
+      triggerHaptic("light");
+    }
+
+    function copyAyah(surahKey, ayahNum) {
+      const surah = SURAHS[surahKey];
+      const ayah = surah && surah.ayahs.find((x) => x.n === ayahNum);
+      if (!ayah) return;
+      copyToClipboard(`${surah.name}, аят ${ayah.n}\n\n${ayah.ar}\n${ayah.tr}\n${ayah.ru}`, "Аят скопирован");
+    }
+
+    function renderSurahModal() {
+      const surah = SURAHS[activeSurahKey];
+      document.getElementById("sTab-ikhlas").classList.toggle("active", activeSurahKey === "ikhlas");
+      document.getElementById("sTab-kahf").classList.toggle("active", activeSurahKey === "kahf");
+      document.getElementById("surahModalTitle").textContent = surah.name;
+
+      const bmSub = document.getElementById("surahBookmarkSub");
+      if (state.bookmark) {
+        const bmName = (SURAHS[state.bookmark.surahKey] && SURAHS[state.bookmark.surahKey].name) || "";
+        bmSub.textContent = `Закладка: ${bmName}, аят ${state.bookmark.ayahNum}`;
+      } else {
+        bmSub.textContent = "Нажмите «Закладка» на нужном аяте";
+      }
+
+      const listEl = document.getElementById("surahAyahsList");
+      listEl.innerHTML = "";
+
+      surah.ayahs.forEach((a) => {
+        const isBm = state.bookmark && state.bookmark.surahKey === activeSurahKey && state.bookmark.ayahNum === a.n;
+        const block = document.createElement("div");
+        block.className = `ayah-block${isBm ? " bookmarked" : ""}`;
+        block.innerHTML = `
+          <div class="row-top">
+            <span class="row-sub">Аят ${a.n}</span>
+            <div class="row-actions-right">
+              <button type="button" class="icon-mini-btn" title="Копировать аят" onclick="copyAyah('${activeSurahKey}', ${a.n})">
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none">
+                  <rect x="8" y="8" width="12" height="12" rx="2.5" stroke="currentColor" stroke-width="1.7"/>
+                  <path d="M16 8V6C16 4.9 15.1 4 14 4H6C4.9 4 4 4.9 4 6V14C4 15.1 4.9 16 6 16H8" stroke="currentColor" stroke-width="1.7"/>
+                </svg>
+              </button>
+              <button type="button" class="mark-btn${isBm ? " done" : ""}" onclick="setBookmark('${activeSurahKey}', ${a.n})">
+                ${isBm ? "Закладка ✓" : "Закладка"}
+              </button>
+            </div>
+          </div>
+          <div class="row-arabic">${a.ar}</div>
+          <div class="row-translit${state.showTranslit ? "" : " hidden"}">${a.tr}</div>
+          <div class="row-translation${state.showTranslation ? "" : " hidden"}">${a.ru}</div>
+        `;
+        listEl.appendChild(block);
+      });
+    }
+
+    /* ================== ПРОФИЛЬ И ПРИВЯЗКА TELEGRAM ================== */
+    function handleLinkButtonClick() {
+      const realUser = detectRealTelegramUser();
+      if (realUser) {
+        state.linkedAccount = realUser;
+        saveState();
+        renderProfile();
+        updateBadges();
+        showToast(`Привязан: ${realUser.name}`);
+        triggerHaptic("success");
+        return;
+      }
+
+      if (state.linkedAccount) {
+        state.linkedAccount = null;
+        saveState();
+        renderProfile();
+        updateBadges();
+        showToast("Аккаунт отвязан");
+        return;
+      }
+
+      const box = document.getElementById("manualLinkBox");
+      box.classList.toggle("open");
+      if (box.classList.contains("open")) {
+        document.getElementById("manualTgName").focus();
+      }
+    }
+
+    function closeManualLinkBox() {
+      document.getElementById("manualLinkBox").classList.remove("open");
+    }
+
+    function saveManualTelegramLink() {
+      const rawName = document.getElementById("manualTgName").value.trim();
+      let rawUser = document.getElementById("manualTgUsername").value.trim();
+      if (!rawName && !rawUser) {
+        showToast("Укажите имя или @username");
+        return;
+      }
+      if (rawUser && !rawUser.startsWith("@")) {
+        rawUser = "@" + rawUser;
+      }
+      state.linkedAccount = {
+        source: "manual",
+        name: rawName || rawUser.replace(/^@/, ""),
+        username: rawUser,
+        handle: rawUser || "Аккаунт привязан вручную",
+        photoUrl: ""
+      };
+      closeManualLinkBox();
+      saveState();
+      renderProfile();
+      updateBadges();
+      showToast("Профиль Telegram сохранён");
+      triggerHaptic("success");
+    }
+
+    function saveDailyGoal() {
+      const val = parseInt(document.getElementById("dailyGoalInput").value, 10);
+      if (!val || val < 10) {
+        showToast("Минимум 10");
+        return;
+      }
+      state.dailyGoal = val;
+      saveState();
+      updateBadges();
+      showToast(`Цель на день: ${val}`);
+    }
+
+    function toggleSetting(key) {
+      state[key] = !state[key];
+      saveState();
+      renderProfile();
+      triggerHaptic("light");
+    }
+
+    function exportBackup() {
+      const json = JSON.stringify(state, null, 2);
+      document.getElementById("backupBox").value = json;
+      copyToClipboard(json, "Резервная копия скопирована");
+    }
+
+    function importBackup() {
+      const raw = document.getElementById("backupBox").value.trim();
+      if (!raw) {
+        showToast("Вставьте JSON в поле ниже");
+        return;
+      }
+      try {
+        const incoming = JSON.parse(raw);
+        state = Object.assign(cloneDefault(), incoming);
+        state.counts = Object.assign({}, defaultState.counts, incoming.counts || {});
+        state.fridayDone = Object.assign({}, defaultState.fridayDone, incoming.fridayDone || {});
+        saveState();
+        renderAll();
+        showToast("Прогресс восстановлен");
+        triggerHaptic("success");
+      } catch (_) {
+        showToast("Некорректный JSON");
+      }
+    }
+
+    function renderProfile() {
+      const nameEl = document.getElementById("profileName");
+      const handleEl = document.getElementById("profileHandle");
+      const linkBtn = document.getElementById("linkTgBtn");
+      const avatarFrame = document.getElementById("profileAvatarFrame");
+
+      if (state.linkedAccount) {
+        nameEl.textContent = state.linkedAccount.name;
+        handleEl.textContent = state.linkedAccount.handle;
+        linkBtn.textContent = state.linkedAccount.source === "telegram_sdk" ? "Привязан ✓" : "Отвязать";
+
+        if (state.linkedAccount.photoUrl) {
+          avatarFrame.innerHTML = `<img src="${state.linkedAccount.photoUrl}" alt="Avatar" onerror="this.remove()" />`;
+        } else {
+          const initial = (state.linkedAccount.name || "I").charAt(0).toUpperCase();
+          avatarFrame.innerHTML = `<span style="font-size:18px;font-weight:800;color:#8bf5b0;">${initial}</span>`;
+        }
+      } else {
+        nameEl.textContent = "Гость IslaNoor";
+        handleEl.textContent = "Telegram не привязан";
+        linkBtn.textContent = "Привязать";
+        avatarFrame.innerHTML = `
+          <svg width="26" height="26" viewBox="0 0 28 28" fill="none">
+            <path d="M14 2.5L17.4 10.6L25.5 14L17.4 17.4L14 25.5L10.6 17.4L2.5 14L10.6 10.6L14 2.5Z" stroke="rgba(255,255,255,0.88)" stroke-width="1.4" stroke-linejoin="round"/>
+            <path d="M16.4 10.2A4.6 4.6 0 1 0 17.8 17.6A3.8 3.8 0 1 1 16.4 10.2Z" fill="#25D366"/>
+          </svg>
+        `;
+      }
+
+      document.getElementById("metricStreak").textContent = `${state.streak} дн.`;
+      document.getElementById("metricRead").textContent = state.totalRead;
+      document.getElementById("metricFridays").textContent = state.fridayRoundsDone;
+      document.getElementById("dailyGoalInput").value = state.dailyGoal;
+
+      document.getElementById("swSound").classList.toggle("on", Boolean(state.sound));
+      document.getElementById("swHaptic").classList.toggle("on", Boolean(state.haptic));
+      document.getElementById("swAutoReset").classList.toggle("on", Boolean(state.autoDayReset));
+    }
+
+    function updateBadges() {
+      const allAzkars = [...AZKAR_DATA.morning, ...AZKAR_DATA.evening];
+      const pendingAzkar = allAzkars.filter((it) => (state.counts[it.id] || 0) < it.target).length;
+      const pendingFriday = FRIDAY_ITEMS.filter((it) => !state.fridayDone[it.id]).length;
+
+      const bAzkar = document.getElementById("badge-azkar");
+      bAzkar.textContent = pendingAzkar;
+      bAzkar.classList.toggle("empty", pendingAzkar === 0);
+
+      const bFriday = document.getElementById("badge-friday");
+      bFriday.textContent = pendingFriday;
+      bFriday.classList.toggle("empty", pendingFriday === 0);
+
+      const bProfile = document.getElementById("badge-profile");
+      const needsLink = !state.linkedAccount ? 1 : 0;
+      bProfile.textContent = needsLink;
+      bProfile.classList.toggle("empty", needsLink === 0);
+
+      document.getElementById("dailyGoalSub").textContent = `Цель на день: ${state.todayRead} / ${state.dailyGoal}`;
+    }
+
+    function renderAll() {
+      syncRealTelegramOnBoot();
+      checkNewDay();
+      renderDisplayChips();
+      renderAzkarRows();
+      renderFriday();
+      renderTasbih();
+      renderProfile();
+      updateBadges();
+    }
+
+    renderAll();
+  </script>
+</body>
+</html>
